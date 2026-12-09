@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-235228-99C7-MijailovicPetracheKneserStrongTameness",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every pair of integers $n,k$ with $2k+1\\le n\\le 3k-2$, let $K(n,k)$ be the graph of $k$-element subsets of $\\{1,\\ldots,n\\}$, with disjointness as adjacency. Classify exactly which of these parameters make $K(n,k)$ strongly tame in the sense of Definition 5.3 at every pair of distinct vertices, including adjacent pairs.",
+          "title": "Mijailovic–Petrache Question 9.1 on strong tameness of Kneser graphs",
+          "value": "The classification determines exactly when Corollary 5.5 gives Lin–Lu–Yau curvature by counting neighborhood layers at every distinct pair of the Kneser graph within $2k+1\\le n\\le 3k-2$."
+        },
+        "zh": {
+          "statement": "对满足 $2k+1\\le n\\le 3k-2$ 的每一对整数 $n,k$，设 $K(n,k)$ 的顶点为 $\\{1,\\ldots,n\\}$ 的所有 $k$ 元子集，两个顶点在对应子集不交时相邻。请确定恰好哪些参数使得 $K(n,k)$ 在每一对不同顶点处均满足定义 5.3 的强驯性，其中也包括相邻顶点对。",
+          "title": "Mijailovic–Petrache 问题 9.1：Kneser 图的强驯性分类",
+          "value": "该分类确定在 $2k+1\\le n\\le 3k-2$ 的范围内，哪些 Kneser 图可在每一对不同顶点处应用推论 5.5，通过统计邻域各层的顶点数得到 Lin–Lu–Yau 曲率。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Víctor Mijailovic",
+          "Mircea Petrache"
+        ],
+        "locator": "arXiv:2612.06772v1. §9, printed p. 46, Question 9.1, strong-tameness clause. Strong tameness is Definition 5.3, printed p. 23.",
+        "path": "README.md",
+        "prior_credit": "Mijailovic and Petrache define strong tameness and pose the classification. The TrureTuring project proves the full strong-tameness classification in Transport.kneser_sourceStronglyTame_iff. Writing $r=n-2k$, the exact condition is $r=1$ or $r=2$ and $k\\not\\equiv 3\\pmod 4$.",
+        "revision": "c0d7aa789814842e2afa7e6e7fcd4960d57ee6db",
+        "sha256": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166"
+      },
+      "state": "preparing",
+      "target_digest": "135156a541376e4e2dbefb742f603ad9f45633b1f0022a1ffedaa699cd9c53e4"
+    }
+  }
 }
