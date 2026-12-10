@@ -24,6 +24,30 @@
           "value": "该分类确定在 $2k+1\\le n\\le 3k-2$ 的范围内，哪些 Kneser 图可在每一对不同顶点处应用推论 5.5，通过统计邻域各层的顶点数得到 Lin–Lu–Yau 曲率。"
         }
       },
+      "review": {
+        "boundary_cases": "The interval is inclusive and every center distance is at least one, including adjacent pairs. At D = 1 the minus-layer distance is zero. Empty layers can carry empty matchings and covers.",
+        "correspondence": {
+          "conclusion": "Every distinct pair is strongly tame exactly when n−2k = 1, or when n−2k = 2 and the residue of k modulo 4 differs from 3.",
+          "correspondence": "The target mirrors the graph, layers, equal degrees, matchings and side-tagged cover requirements. The fixed TrureTuring theorem supplies the necessary and sufficient parameter condition.",
+          "definitions": "Section 7.6 fixes the Kneser graph. Sections 3 and 4 define the layers and their bipartite graphs, and Lemma 5.2 and Definition 5.3 fix the matching and cover conditions.",
+          "hypotheses": "The bounds imply k ≥ 3 and connectivity of the finite simple Kneser graph. Only distinct centers are tested, and all adjacent center pairs qualify.",
+          "reviewer": "site-review-hEu4xtEXS8Kq6Fv4aVCIgU61yILZJjlDw-xYokjVfMQ",
+          "scope": "The Lean proposition answers the strong-tameness part in the full interval of Question 9.1. The ordinary-tameness part is tracked under its own permanent problem ID.",
+          "source_statement": "Question 9.1 on printed page 46 asks which parameters in the stated interval give strong tameness at every pair. The frozen manuscript takes its strong-tameness clause and Definition 5.3."
+        },
+        "dependencies": "The source correspondence uses Section 7.6, Section 3, the layer graph of Section 4, Lemma 5.2 and Definition 5.3. The classification and reachability are supported by the fixed TrureTuring declarations.",
+        "domains": "Ground-set relabeling identifies the k-subsets of {1,…,n} with the finite subtype used by Lean. Layer-graph vertices are tagged copies of the two subtype domains.",
+        "evidence": {
+          "audit_sha256": "c15f31501e1dca170e92f078f049811e3a1dfad721bd765c349372f4f0740b5e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c77ad7e4848ce86e277d9e8c2dbc4985a95c890fd1be8c1b42b1d1b477c80568"
+        },
+        "nonvacuity": "For (n,k) = (7,3), disjoint triples give an adjacent pair in the quantified domain. The predicate on allowable parameters accepts (7,3) and (10,4), and excludes (16,7) and (13,5).",
+        "preparer": "site-publication-c0d7aa789814842e2afa7e6e7fcd4960d57ee6db",
+        "reviewer": "site-review-hEu4xtEXS8Kq6Fv4aVCIgU61yILZJjlDw-xYokjVfMQ",
+        "source_sha256": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166",
+        "target_digest": "135156a541376e4e2dbefb742f603ad9f45633b1f0022a1ffedaa699cd9c53e4"
+      },
       "source": {
         "authors": [
           "Víctor Mijailovic",
@@ -35,7 +59,7 @@
         "revision": "c0d7aa789814842e2afa7e6e7fcd4960d57ee6db",
         "sha256": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "135156a541376e4e2dbefb742f603ad9f45633b1f0022a1ffedaa699cd9c53e4"
     }
   }
