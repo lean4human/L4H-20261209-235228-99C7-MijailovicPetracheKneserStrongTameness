@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Both bounds are inclusive. For k = 3 they coincide at n = 7. Distinctness excludes the diagonal and permits distance-one pairs.",
+      "clause": "parameter-domain-and-pairs",
+      "conclusion": "The left side quantifies over all distinct A and B. Since it places no restriction on their intersection or distance beyond distinctness, adjacent pairs are included.",
+      "definitions": "The interval is the one in Question 9.1 and the vertex pairs are interpreted using where the paper defines tame pairs, in Definitions 4.2 and 5.1.",
+      "dependencies": "The use of distinct centers follows the source definitions for controlled and tame pairs. The domain reduction uses only arithmetic on the published bounds.",
+      "hypotheses": "The two bounds imply k ≥ 3 and 2k < n. Natural subtraction creates no additional admissible cases at k = 0, 1 or 2.",
+      "nonvacuity": "At n = 7 and k = 3, the two disjoint triples of the first six ground-set elements are a distinct adjacent pair in the allowed graph.",
+      "quantifiers": "The question ranges over every pair of parameters satisfying both inclusive bounds and over every ordered pair of distinct vertices at each such graph.",
+      "scope_and_credit": "The authors pose both classifications in Question 9.1. This target takes the strong-tameness clause and quantifies over its full parameter interval.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A positive-cardinality set is never disjoint from itself. Distinct disjoint sets are adjacent and give the permitted center-distance case D = 1.",
+      "clause": "kneser-graph-and-distance",
+      "conclusion": "The Lean graph has the same undirected adjacency and path distances as the Kneser graph in Section 7.6 under the ground-set relabeling.",
+      "definitions": "The subtype of Finset (Fin n) represents the paper's k-subsets by relabeling 0 through n−1 as 1 through n. Disjointness is preserved by that relabeling.",
+      "dependencies": "Use Section 7.6 for the source graph, the conventions on graph distance, and Distance.reachable for the graph's connectivity in this range.",
+      "hypotheses": "The range gives positive k and n > 2k. The former gives looplessness and the latter gives reachability for all vertices by the fixed Distance.lean theorem.",
+      "nonvacuity": "For any admitted pair of parameters, n ≥ 2k+1 supplies two disjoint k-element subsets and hence supplies a vertex pair even at the lower bound.",
+      "quantifiers": "For each admitted n and k the vertex type contains every k-element subset of the n-element ground set, with adjacency decided for every pair by disjointness.",
+      "scope_and_credit": "The graph and its disjointness adjacency are those used by Mijailovic and Petrache. The fixed TrureTuring graph realizes this same finite structure.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For adjacent centers D−1 is zero. The same underlying vertex may then witness across the two side copies, consistently with the paper's bipartite construction.",
+      "clause": "neighborhood-layers",
+      "conclusion": "The five Lean sets represent exactly the layer sets used for the source matchings and for the mixed pairs, with the other side obtained by exchanging centers.",
+      "definitions": "Star and plus require distances D and D+1 to the opposite center. Minus uses star–star at D−1, zero uses full plus–plus at D, and one uses both plus sides with their zero layers removed at D+1.",
+      "dependencies": "Section 3 defines the layers on the neighborhood of y, and the same rules with centers swapped define the neighborhood of x. Distance symmetry preserves D.",
+      "hypotheses": "The graph is connected and the centers are distinct, so their shortest-path distance is a positive integer and the subtraction of one has its usual meaning.",
+      "nonvacuity": "The k = 3, n = 7 instance supplies a reachable pair at D = 1. A missing witness gives the corresponding empty membership condition by definition.",
+      "quantifiers": "Each definition tests a vertex of the indicated neighborhood, with an existential witness in the corresponding layer on the opposite side when required.",
+      "scope_and_credit": "These are the neighborhood layers of Mijailovic and Petrache, with N(x) used for their neighborhood notation and with the center and reference positions preserved.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Two empty sides have their empty perfect matching. If exactly one side is empty, no bijection exists. Side copies remain distinct when the underlying sets overlap.",
+      "clause": "three-layer-matchings",
+      "conclusion": "TameAt requires the equality of the two neighborhood cardinalities and the conjunction of the three matching conditions, as in the source equivalence.",
+      "definitions": "Subtype domains retain each layer, and the edge relation between the two sides is distance D+i. An edge-respecting bijection is a perfect matching of those two sides.",
+      "dependencies": "Section 4 defines the layer edges, and Definition 5.1 and Lemma 5.2 justify the equal-degree and matching presentation of the controlled-transport condition.",
+      "hypotheses": "Lemma 5.2 identifies tameness for the relevant distinct pairs using equal center degrees and perfect matchings. The Kneser pairs are reachable in the allowed range.",
+      "nonvacuity": "One-sided emptiness can prevent a matching, and positive-sided matchings require every chosen edge to satisfy its layer distance, so the formula preserves actual obstructions.",
+      "quantifiers": "The condition is imposed on all three layer indices −1, 0 and 1. For each layer the chosen bijection sends every left vertex to an adjacent right vertex.",
+      "scope_and_credit": "The matching characterization belongs to the paper's Lemma 5.2. It is a constituent of the strong-tameness clause being classified here.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An edgeless layer admits the empty minimum cover. Opposite-side copies of one graph vertex are still different cover elements and are counted separately.",
+      "clause": "two-minimum-covers",
+      "conclusion": "The two separate minimum-cardinality witnesses have the precise layer types in Definition 5.3 and are available together for the mixed-pair condition.",
+      "definitions": "LayerCover tests each edge at the prescribed distance on the tagged sum of the two parts. MinimumLayerCover compares natural cardinalities of all covers on that same sum.",
+      "dependencies": "Definition 5.3 specifies the two covers. Finite subtype cardinalities justify the minimization form, with no condition on a cover of layer zero.",
+      "hypotheses": "The layer vertices and their tagged sums are finite because the Kneser vertex type is finite. Both minima are taken over vertex covers and compare cardinalities.",
+      "nonvacuity": "The full tagged vertex set is a cover, and finiteness gives a cover of minimum cardinality. The endpoint condition still tests the particular two covers chosen.",
+      "quantifiers": "For each center pair the formula chooses one cover for layer −1 and one for layer 1. Each must cover every edge and be no larger than any cover of its own layer.",
+      "scope_and_credit": "The cover requirement comes from Mijailovic and Petrache. The Lean encoding implements the two separate minimum-cardinality conditions as stated.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero-layer endpoint puts that pair outside the mixed constraint. If there are no eligible mixed pairs, the universal requirement holds with any individually minimum covers.",
+      "clause": "mixed-endpoints-and-strong-tameness",
+      "conclusion": "StronglyTameAt conjoins tameness with the two-cover condition. The disjunction of the two Meets tests expresses the tagged union in Definition 5.3.",
+      "definitions": "Eligibility includes both star–plus orientations, requires mutual distance D, and excludes each endpoint from its own zero layer. Meets uses the left tag for u and the right tag for w.",
+      "dependencies": "Lemma 3.3(iv) supplies the two mixed orientations and Definition 5.3 supplies the zero-layer exclusions, side tags, and covered-endpoint requirement.",
+      "hypotheses": "A mixed pair has one neighbor from each center, as specified by the star and plus memberships. Each endpoint must meet its own zero-layer exclusion for the test to apply.",
+      "nonvacuity": "Eligibility and endpoint membership are separate tests. An eligible pair with both tagged endpoints outside both chosen covers violates the requirement.",
+      "quantifiers": "Once both covers are chosen, every pair of underlying vertices meeting the eligibility condition must have at least one endpoint in one of the chosen covers.",
+      "scope_and_credit": "The paper's saving-graph terminology is expressed through its local distance test. Both orientations and the definition's endpoint obligation are preserved.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Width one is represented by (n,k) = (7,3). Width two admits (10,4) and excludes (16,7) by the residue condition. Width three at (13,5) is excluded.",
+      "clause": "exact-classification",
+      "conclusion": "The implication to the parameter condition gives necessity. The reverse implication gives strong tameness for every distinct pair at every admitted parameter meeting the condition.",
+      "definitions": "With r = n−2k, the right side is r = 1 or the conjunction of r = 2 with k mod 4 different from 3. The ordinary-tameness classification has its own declaration.",
+      "dependencies": "The frozen question asks for an exact classification. The separately credited fixed Transport.kneser_sourceStronglyTame_iff supplies both directions for this same range.",
+      "hypotheses": "The bound 2k+1 ≤ n ensures r is positive and its natural subtraction is exact. The upper bound 3k−2 is retained in the target and the upstream theorem.",
+      "nonvacuity": "The RHS holds at (7,3) and (10,4) and fails at (16,7) and (13,5), all inside the interval, so the classification distinguishes admissible inputs.",
+      "quantifiers": "At every admissible n and k, the statement is a biconditional between strong tameness at every distinct pair and the stated parameter condition.",
+      "scope_and_credit": "Mijailovic and Petrache pose the question and give examples in arXiv v1. The exact parameter condition belongs to the fixed TrureTuring theorem.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c77ad7e4848ce86e277d9e8c2dbc4985a95c890fd1be8c1b42b1d1b477c80568",
+  "repository": "lean4human/L4H-20261209-235228-99C7-MijailovicPetracheKneserStrongTameness",
+  "reviewer_operation": "site-review-hEu4xtEXS8Kq6Fv4aVCIgU61yILZJjlDw-xYokjVfMQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The audit accounts for the entire strong-tameness clause of Question 9.1 at the frozen revision. It checks both parameter bounds and all distinct vertex pairs, Kneser adjacency and distance, all five relevant layers, the three perfect matchings with equal degrees, the two minimum covers and the tagged mixed-pair condition. It also checks both directions of the parameter biconditional and attributes the precise classification to the fixed TrureTuring theorem. The original paper supplies the question and definitions, with the ordinary-tameness clause tracked as a separate problem.",
+  "source_digest": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166",
+  "target_id": "proposition"
+}
