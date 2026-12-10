@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every pair of integers $n,k$ with $2k+1\\le n\\le 3k-2$, let $K(n,k)$ be the graph of $k$-element subsets of $\\{1,\\ldots,n\\}$, with disjointness as adjacency. Classify exactly which of these parameters make $K(n,k)$ strongly tame in the sense of Definition 5.3 at every pair of distinct vertices, including adjacent pairs.",
+      "id": "parameter-domain-and-pairs",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, ∀ (hmin : 2 * k + 1 ≤ n) (hmax : n ≤ 3 * k - 2),\n    (∀ A B : KneserStrongTameness.Vertex n k, A ≠ B →\n      KneserStrongTameness.StronglyTameAt (KneserStrongTameness.graph (by omega : 0 < k)) A B) ↔",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every pair of integers $n,k$ with $2k+1\\le n\\le 3k-2$, let $K(n,k)$ be the graph of $k$-element subsets of $\\{1,\\ldots,n\\}$, with disjointness as adjacency. Classify exactly which of these parameters make $K(n,k)$ strongly tame in the sense of Definition 5.3 at every pair of distinct vertices, including adjacent pairs.",
+      "id": "kneser-graph-and-distance",
+      "lean_fragment": "abbrev KneserStrongTameness.Vertex (n k : ℕ) :=\n  {A : Finset (Fin n) // A.card = k}\n\ndef KneserStrongTameness.graph {n k : ℕ} (hk : 0 < k) :\n    SimpleGraph (KneserStrongTameness.Vertex n k) where\n  Adj A B := Disjoint A.val B.val\n  symm := ⟨by\n    intro _ _ h\n    exact disjoint_comm.mp h⟩\n  loopless := ⟨fun A h => by\n    have hEmpty : A.val = ∅ := disjoint_self.mp h\n    have hZero : k = 0 := by simpa [hEmpty] using A.property.symm\n    exact (Nat.ne_of_gt hk) hZero⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The graph $G=K(n,k)$ is finite, simple and connected in this range. For distinct vertices $x,y$, let $D=d_G(x,y)$ be their shortest-path distance and let $N(x)$ be the neighborhood of $x$. Define the layers by\n\n$$\n\\begin{aligned}\n\\Gamma_y^*(x)&=\\{u\\in N(x)\\mid d_G(u,y)=D\\},\\\\\n\\Gamma_y^+(x)&=\\{u\\in N(x)\\mid d_G(u,y)=D+1\\},\\\\\n\\Gamma_y^{-1}(x)&=\\{u\\in\\Gamma_y^*(x)\\mid\n    \\exists w\\in\\Gamma_x^*(y),\\ d_G(u,w)=D-1\\},\\\\\n\\Gamma_y^0(x)&=\\{u\\in\\Gamma_y^+(x)\\mid\n    \\exists w\\in\\Gamma_x^+(y),\\ d_G(u,w)=D\\},\\\\\n\\Gamma_y^1(x)&=\\{u\\in\\Gamma_y^+(x)\\setminus\\Gamma_y^0(x)\\mid\\\\\n  &\\qquad \\exists w\\in\\Gamma_x^+(y)\\setminus\\Gamma_x^0(y),\\ d_G(u,w)=D+1\\}.\n\\end{aligned}\n$$",
+      "id": "neighborhood-layers",
+      "lean_fragment": "def KneserStrongTameness.gammaStar {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  {u | G.Adj x u ∧ G.dist u y = G.dist x y}\n\ndef KneserStrongTameness.gammaPlus {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  {u | G.Adj x u ∧ G.dist u y = G.dist x y + 1}\n\n/-- Keep the vertices of the first set with a witness in the second set. -/\ndef KneserStrongTameness.withWitness {V : Type*} (G : SimpleGraph V)\n    (left right : Set V) (d : ℕ) : Set V :=\n  {u | u ∈ left ∧ ∃ w ∈ right, G.dist u w = d}\n\ndef KneserStrongTameness.gammaMinus {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  KneserStrongTameness.withWitness G (KneserStrongTameness.gammaStar G x y)\n    (KneserStrongTameness.gammaStar G y x) (G.dist x y - 1)\n\ndef KneserStrongTameness.gammaZero {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  KneserStrongTameness.withWitness G (KneserStrongTameness.gammaPlus G x y)\n    (KneserStrongTameness.gammaPlus G y x) (G.dist x y)\n\ndef KneserStrongTameness.gammaOne {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  KneserStrongTameness.withWitness G\n    (KneserStrongTameness.gammaPlus G x y \\ KneserStrongTameness.gammaZero G x y)\n    (KneserStrongTameness.gammaPlus G y x \\ KneserStrongTameness.gammaZero G y x)\n    (G.dist x y + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the same definitions with $x$ and $y$ exchanged for the other side. For each $i\\in\\{-1,0,1\\}$, the bipartite graph $B^i(x,y)$ has disjoint copies of $\\Gamma_y^i(x)$ and $\\Gamma_x^i(y)$ as its two sides, with an edge between copies of $u,w$ exactly when $d_G(u,w)=D+i$. By Lemma 5.2, tameness at $(x,y)$ is equivalent to equal degrees at $x,y$ and a perfect matching in each of these three graphs.",
+      "id": "three-layer-matchings",
+      "lean_fragment": "def KneserStrongTameness.LayerMatching {V : Type*} (G : SimpleGraph V)\n    (left right : Set V) (d : ℕ) : Prop :=\n  ∃ e : (↥left) ≃ (↥right), ∀ u : left, G.dist u.val (e u).val = d\n\n/-- Definition 5.1 in the equivalent perfect-matching form of Lemma 5.2. -/\ndef KneserStrongTameness.TameAt {V : Type*} (G : SimpleGraph V) (x y : V) : Prop :=\n  Nat.card (G.neighborSet x) = Nat.card (G.neighborSet y) ∧\n  KneserStrongTameness.LayerMatching G (KneserStrongTameness.gammaMinus G x y)\n    (KneserStrongTameness.gammaMinus G y x) (G.dist x y - 1) ∧\n  KneserStrongTameness.LayerMatching G (KneserStrongTameness.gammaZero G x y)\n    (KneserStrongTameness.gammaZero G y x) (G.dist x y) ∧\n  KneserStrongTameness.LayerMatching G (KneserStrongTameness.gammaOne G x y)\n    (KneserStrongTameness.gammaOne G y x) (G.dist x y + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Strong tameness requires tameness and a choice of minimum-cardinality vertex covers $C^{-1}$ of $B^{-1}(x,y)$ and $C^1$ of $B^1(x,y)$.",
+      "id": "two-minimum-covers",
+      "lean_fragment": "/-- A cover of the layer graph on a disjoint union of the two sides. -/\ndef KneserStrongTameness.LayerCover {V : Type*} (G : SimpleGraph V)\n    {left right : Set V} (d : ℕ) (C : Set ((↥left) ⊕ (↥right))) : Prop :=\n  ∀ (u : left) (w : right), G.dist u.val w.val = d → Sum.inl u ∈ C ∨ Sum.inr w ∈ C\n\ndef KneserStrongTameness.MinimumLayerCover {V : Type*} [Finite V] (G : SimpleGraph V)\n    {left right : Set V} (d : ℕ) (C : Set ((↥left) ⊕ (↥right))) : Prop :=\n  KneserStrongTameness.LayerCover G d C ∧\n    ∀ D : Set ((↥left) ⊕ (↥right)), KneserStrongTameness.LayerCover G d D →\n      Nat.card C ≤ Nat.card D\n\n/-- A mixed pair as in Lemma 3.3(iv), with neither endpoint in its zero layer. -/\ndef KneserStrongTameness.EligibleMixedPair {V : Type*} (G : SimpleGraph V)\n    (x y u w : V) : Prop :=\n  ((u ∈ KneserStrongTameness.gammaStar G x y ∧ w ∈ KneserStrongTameness.gammaPlus G y x) ∨\n   (u ∈ KneserStrongTameness.gammaPlus G x y ∧ w ∈ KneserStrongTameness.gammaStar G y x)) ∧\n  G.dist u w = G.dist x y ∧\n  u ∉ KneserStrongTameness.gammaZero G x y ∧ w ∉ KneserStrongTameness.gammaZero G y x\n\ndef KneserStrongTameness.Meets {V : Type*} {left right : Set V}\n    (C : Set ((↥left) ⊕ (↥right))) (u w : V) : Prop :=\n  (∃ hu : u ∈ left, Sum.inl ⟨u, hu⟩ ∈ C) ∨\n  (∃ hw : w ∈ right, Sum.inr ⟨w, hw⟩ ∈ C)\n\ndef KneserStrongTameness.CoveringCondition {V : Type*} [Finite V] (G : SimpleGraph V)\n    (x y : V) : Prop :=\n  ∃ Cminus : Set ((↥(KneserStrongTameness.gammaMinus G x y)) ⊕\n      (↥(KneserStrongTameness.gammaMinus G y x))),\n    ∃ Cone : Set ((↥(KneserStrongTameness.gammaOne G x y)) ⊕\n        (↥(KneserStrongTameness.gammaOne G y x))),\n      KneserStrongTameness.MinimumLayerCover G (G.dist x y - 1) Cminus ∧\n      KneserStrongTameness.MinimumLayerCover G (G.dist x y + 1) Cone ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A mixed pair consists of one vertex from the star layer on one side and one from the plus layer on the other, at mutual distance $D$. For every such pair $(u,w)$ with $u\\notin\\Gamma_y^0(x)$ and $w\\notin\\Gamma_x^0(y)$, at least one endpoint on its own side must belong to $C^{-1}\\cup C^1$.",
+      "id": "mixed-endpoints-and-strong-tameness",
+      "lean_fragment": "def KneserStrongTameness.EligibleMixedPair {V : Type*} (G : SimpleGraph V)\n    (x y u w : V) : Prop :=\n  ((u ∈ KneserStrongTameness.gammaStar G x y ∧ w ∈ KneserStrongTameness.gammaPlus G y x) ∨\n   (u ∈ KneserStrongTameness.gammaPlus G x y ∧ w ∈ KneserStrongTameness.gammaStar G y x)) ∧\n  G.dist u w = G.dist x y ∧\n  u ∉ KneserStrongTameness.gammaZero G x y ∧ w ∉ KneserStrongTameness.gammaZero G y x\n\ndef KneserStrongTameness.Meets {V : Type*} {left right : Set V}\n    (C : Set ((↥left) ⊕ (↥right))) (u w : V) : Prop :=\n  (∃ hu : u ∈ left, Sum.inl ⟨u, hu⟩ ∈ C) ∨\n  (∃ hw : w ∈ right, Sum.inr ⟨w, hw⟩ ∈ C)\n\ndef KneserStrongTameness.CoveringCondition {V : Type*} [Finite V] (G : SimpleGraph V)\n    (x y : V) : Prop :=\n  ∃ Cminus : Set ((↥(KneserStrongTameness.gammaMinus G x y)) ⊕\n      (↥(KneserStrongTameness.gammaMinus G y x))),\n    ∃ Cone : Set ((↥(KneserStrongTameness.gammaOne G x y)) ⊕\n        (↥(KneserStrongTameness.gammaOne G y x))),\n      KneserStrongTameness.MinimumLayerCover G (G.dist x y - 1) Cminus ∧\n      KneserStrongTameness.MinimumLayerCover G (G.dist x y + 1) Cone ∧\n      ∀ u w : V, KneserStrongTameness.EligibleMixedPair G x y u w →\n        KneserStrongTameness.Meets Cminus u w ∨ KneserStrongTameness.Meets Cone u w\n\n/-- Strong tameness at a distinct pair, in the sense of Definition 5.3. -/\ndef KneserStrongTameness.StronglyTameAt {V : Type*} [Finite V] (G : SimpleGraph V)\n    (x y : V) : Prop :=\n  KneserStrongTameness.TameAt G x y ∧ KneserStrongTameness.CoveringCondition G x y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Classify exactly which of these parameters make $K(n,k)$ strongly tame in the sense of Definition 5.3 at every pair of distinct vertices, including adjacent pairs.",
+      "id": "exact-classification",
+      "lean_fragment": "def KneserStrongTameness.StronglyTameAt {V : Type*} [Finite V] (G : SimpleGraph V)\n    (x y : V) : Prop :=\n  KneserStrongTameness.TameAt G x y ∧ KneserStrongTameness.CoveringCondition G x y\n\n/-- Mijailovic–Petrache, arXiv:2612.06772v1, Question 9.1, strong-tameness clause. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, ∀ (hmin : 2 * k + 1 ≤ n) (hmax : n ≤ 3 * k - 2),\n    (∀ A B : KneserStrongTameness.Vertex n k, A ≠ B →\n      KneserStrongTameness.StronglyTameAt (KneserStrongTameness.graph (by omega : 0 < k)) A B) ↔\n    n - 2 * k = 1 ∨ (n - 2 * k = 2 ∧ k % 4 ≠ 3)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-c0d7aa789814842e2afa7e6e7fcd4960d57ee6db",
+  "reading": {
+    "en": {
+      "contribution": "The target states the strong-tameness classification as an if and only if, using three layer matchings and the two minimum covers. The proof candidate connects these definitions with the fixed TrureTuring classification.",
+      "credit": "Víctor Mijailovic and Mircea Petrache pose Question 9.1 and define strong tameness in arXiv:2612.06772v1. TrureTuring supplies the exact classification in Transport.kneser_sourceStronglyTame_iff at commit 2ba7a2390c14cf5bbb1edb249fd808df0838f758.",
+      "motivation": "At strongly tame pairs, Corollary 5.5 computes Lin–Lu–Yau curvature by counting neighborhood layers. Classifying the Kneser parameters identifies when that formula applies at every distinct pair in the range of Question 9.1.",
+      "statement": "For every pair of integers $n,k$ with $2k+1\\le n\\le 3k-2$, let $K(n,k)$ be the graph of $k$-element subsets of $\\{1,\\ldots,n\\}$, with disjointness as adjacency. Classify exactly which of these parameters make $K(n,k)$ strongly tame in the sense of Definition 5.3 at every pair of distinct vertices, including adjacent pairs.",
+      "title": "Mijailovic–Petrache Question 9.1 on strong tameness of Kneser graphs"
+    },
+    "zh": {
+      "contribution": "冻结目标用三个层图的完美匹配和两个最小顶点覆盖陈述强驯性，把参数分类写成充要条件。候选解答将这些定义与 TrureTuring 的固定分类定理对应。",
+      "credit": "Víctor Mijailovic 与 Mircea Petrache 在 arXiv:2612.06772v1 提出问题 9.1 并给出强驯性定义。精确分类由 TrureTuring 在提交 2ba7a2390c14cf5bbb1edb249fd808df0838f758 的 Transport.kneser_sourceStronglyTame_iff 给出。",
+      "motivation": "原论文推论 5.5 利用邻域各层的计数计算强驯顶点对的 Lin–Lu–Yau 曲率。这个分类确定在问题 9.1 的参数范围内，哪些 Kneser 图的每一对不同顶点都可应用该公式。",
+      "statement": "对满足 $2k+1\\le n\\le 3k-2$ 的每一对整数 $n,k$，设 $K(n,k)$ 的顶点为 $\\{1,\\ldots,n\\}$ 的所有 $k$ 元子集，两个顶点在对应子集不交时相邻。请确定恰好哪些参数使得 $K(n,k)$ 在每一对不同顶点处均满足定义 5.3 的强驯性，其中也包括相邻顶点对。",
+      "title": "Mijailovic–Petrache 问题 9.1：Kneser 图的强驯性分类"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-235228-99C7-MijailovicPetracheKneserStrongTameness",
+  "review_scope": {
+    "boundary_cases": "The interval is inclusive and every center distance is at least one, including adjacent pairs. At D = 1 the minus-layer distance is zero. Empty layers can carry empty matchings and covers.",
+    "correspondence": {
+      "conclusion": "Every distinct pair is strongly tame exactly when n−2k = 1, or when n−2k = 2 and the residue of k modulo 4 differs from 3.",
+      "correspondence": "The target mirrors the graph, layers, equal degrees, matchings and side-tagged cover requirements. The fixed TrureTuring theorem supplies the necessary and sufficient parameter condition.",
+      "definitions": "Section 7.6 fixes the Kneser graph. Sections 3 and 4 define the layers and their bipartite graphs, and Lemma 5.2 and Definition 5.3 fix the matching and cover conditions.",
+      "hypotheses": "The bounds imply k ≥ 3 and connectivity of the finite simple Kneser graph. Only distinct centers are tested, and all adjacent center pairs qualify.",
+      "reviewer": "site-review-hEu4xtEXS8Kq6Fv4aVCIgU61yILZJjlDw-xYokjVfMQ",
+      "scope": "The Lean proposition answers the strong-tameness part in the full interval of Question 9.1. The ordinary-tameness part is tracked under its own permanent problem ID.",
+      "source_statement": "Question 9.1 on printed page 46 asks which parameters in the stated interval give strong tameness at every pair. The frozen manuscript takes its strong-tameness clause and Definition 5.3."
+    },
+    "dependencies": "The source correspondence uses Section 7.6, Section 3, the layer graph of Section 4, Lemma 5.2 and Definition 5.3. The classification and reachability are supported by the fixed TrureTuring declarations.",
+    "domains": "Ground-set relabeling identifies the k-subsets of {1,…,n} with the finite subtype used by Lean. Layer-graph vertices are tagged copies of the two subtype domains.",
+    "nonvacuity": "For (n,k) = (7,3), disjoint triples give an adjacent pair in the quantified domain. The predicate on allowable parameters accepts (7,3) and (10,4), and excludes (16,7) and (13,5).",
+    "preparer": "site-publication-c0d7aa789814842e2afa7e6e7fcd4960d57ee6db",
+    "reviewer": "site-review-hEu4xtEXS8Kq6Fv4aVCIgU61yILZJjlDw-xYokjVfMQ",
+    "source_sha256": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166",
+    "target_digest": "135156a541376e4e2dbefb742f603ad9f45633b1f0022a1ffedaa699cd9c53e4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Víctor Mijailovic",
+      "Mircea Petrache"
+    ],
+    "locator": "arXiv:2612.06772v1. §9, printed p. 46, Question 9.1, strong-tameness clause. Strong tameness is Definition 5.3, printed p. 23.",
+    "path": "README.md",
+    "prior_credit": "Mijailovic and Petrache define strong tameness and pose the classification. The TrureTuring project proves the full strong-tameness classification in Transport.kneser_sourceStronglyTame_iff. Writing $r=n-2k$, the exact condition is $r=1$ or $r=2$ and $k\\not\\equiv 3\\pmod 4$.",
+    "revision": "c0d7aa789814842e2afa7e6e7fcd4960d57ee6db",
+    "sha256": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166"
+  },
+  "source_digest": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166",
+  "sources": {
+    "README.md": {
+      "sha256": "1dc9a567943c9af01b5896438eefd2d2a1718a8e787f1dd6f76d569a8bef5166"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Vertices of the Kneser graph on an `n`-element ground set. -/\nabbrev KneserStrongTameness.Vertex (n k : ℕ) :=\n  {A : Finset (Fin n) // A.card = k}\n\ndef KneserStrongTameness.graph {n k : ℕ} (hk : 0 < k) :\n    SimpleGraph (KneserStrongTameness.Vertex n k) where\n  Adj A B := Disjoint A.val B.val\n  symm := ⟨by\n    intro _ _ h\n    exact disjoint_comm.mp h⟩\n  loopless := ⟨fun A h => by\n    have hEmpty : A.val = ∅ := disjoint_self.mp h\n    have hZero : k = 0 := by simpa [hEmpty] using A.property.symm\n    exact (Nat.ne_of_gt hk) hZero⟩\n\ndef KneserStrongTameness.gammaStar {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  {u | G.Adj x u ∧ G.dist u y = G.dist x y}\n\ndef KneserStrongTameness.gammaPlus {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  {u | G.Adj x u ∧ G.dist u y = G.dist x y + 1}\n\n/-- Keep the vertices of the first set with a witness in the second set. -/\ndef KneserStrongTameness.withWitness {V : Type*} (G : SimpleGraph V)\n    (left right : Set V) (d : ℕ) : Set V :=\n  {u | u ∈ left ∧ ∃ w ∈ right, G.dist u w = d}\n\ndef KneserStrongTameness.gammaMinus {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  KneserStrongTameness.withWitness G (KneserStrongTameness.gammaStar G x y)\n    (KneserStrongTameness.gammaStar G y x) (G.dist x y - 1)\n\ndef KneserStrongTameness.gammaZero {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  KneserStrongTameness.withWitness G (KneserStrongTameness.gammaPlus G x y)\n    (KneserStrongTameness.gammaPlus G y x) (G.dist x y)\n\ndef KneserStrongTameness.gammaOne {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=\n  KneserStrongTameness.withWitness G\n    (KneserStrongTameness.gammaPlus G x y \\ KneserStrongTameness.gammaZero G x y)\n    (KneserStrongTameness.gammaPlus G y x \\ KneserStrongTameness.gammaZero G y x)\n    (G.dist x y + 1)\n\ndef KneserStrongTameness.LayerMatching {V : Type*} (G : SimpleGraph V)\n    (left right : Set V) (d : ℕ) : Prop :=\n  ∃ e : (↥left) ≃ (↥right), ∀ u : left, G.dist u.val (e u).val = d\n\n/-- Definition 5.1 in the equivalent perfect-matching form of Lemma 5.2. -/\ndef KneserStrongTameness.TameAt {V : Type*} (G : SimpleGraph V) (x y : V) : Prop :=\n  Nat.card (G.neighborSet x) = Nat.card (G.neighborSet y) ∧\n  KneserStrongTameness.LayerMatching G (KneserStrongTameness.gammaMinus G x y)\n    (KneserStrongTameness.gammaMinus G y x) (G.dist x y - 1) ∧\n  KneserStrongTameness.LayerMatching G (KneserStrongTameness.gammaZero G x y)\n    (KneserStrongTameness.gammaZero G y x) (G.dist x y) ∧\n  KneserStrongTameness.LayerMatching G (KneserStrongTameness.gammaOne G x y)\n    (KneserStrongTameness.gammaOne G y x) (G.dist x y + 1)\n\n/-- A cover of the layer graph on a disjoint union of the two sides. -/\ndef KneserStrongTameness.LayerCover {V : Type*} (G : SimpleGraph V)\n    {left right : Set V} (d : ℕ) (C : Set ((↥left) ⊕ (↥right))) : Prop :=\n  ∀ (u : left) (w : right), G.dist u.val w.val = d → Sum.inl u ∈ C ∨ Sum.inr w ∈ C\n\ndef KneserStrongTameness.MinimumLayerCover {V : Type*} [Finite V] (G : SimpleGraph V)\n    {left right : Set V} (d : ℕ) (C : Set ((↥left) ⊕ (↥right))) : Prop :=\n  KneserStrongTameness.LayerCover G d C ∧\n    ∀ D : Set ((↥left) ⊕ (↥right)), KneserStrongTameness.LayerCover G d D →\n      Nat.card C ≤ Nat.card D\n\n/-- A mixed pair as in Lemma 3.3(iv), with neither endpoint in its zero layer. -/\ndef KneserStrongTameness.EligibleMixedPair {V : Type*} (G : SimpleGraph V)\n    (x y u w : V) : Prop :=\n  ((u ∈ KneserStrongTameness.gammaStar G x y ∧ w ∈ KneserStrongTameness.gammaPlus G y x) ∨\n   (u ∈ KneserStrongTameness.gammaPlus G x y ∧ w ∈ KneserStrongTameness.gammaStar G y x)) ∧\n  G.dist u w = G.dist x y ∧\n  u ∉ KneserStrongTameness.gammaZero G x y ∧ w ∉ KneserStrongTameness.gammaZero G y x\n\ndef KneserStrongTameness.Meets {V : Type*} {left right : Set V}\n    (C : Set ((↥left) ⊕ (↥right))) (u w : V) : Prop :=\n  (∃ hu : u ∈ left, Sum.inl ⟨u, hu⟩ ∈ C) ∨\n  (∃ hw : w ∈ right, Sum.inr ⟨w, hw⟩ ∈ C)\n\ndef KneserStrongTameness.CoveringCondition {V : Type*} [Finite V] (G : SimpleGraph V)\n    (x y : V) : Prop :=\n  ∃ Cminus : Set ((↥(KneserStrongTameness.gammaMinus G x y)) ⊕\n      (↥(KneserStrongTameness.gammaMinus G y x))),\n    ∃ Cone : Set ((↥(KneserStrongTameness.gammaOne G x y)) ⊕\n        (↥(KneserStrongTameness.gammaOne G y x))),\n      KneserStrongTameness.MinimumLayerCover G (G.dist x y - 1) Cminus ∧\n      KneserStrongTameness.MinimumLayerCover G (G.dist x y + 1) Cone ∧\n      ∀ u w : V, KneserStrongTameness.EligibleMixedPair G x y u w →\n        KneserStrongTameness.Meets Cminus u w ∨ KneserStrongTameness.Meets Cone u w\n\n/-- Strong tameness at a distinct pair, in the sense of Definition 5.3. -/\ndef KneserStrongTameness.StronglyTameAt {V : Type*} [Finite V] (G : SimpleGraph V)\n    (x y : V) : Prop :=\n  KneserStrongTameness.TameAt G x y ∧ KneserStrongTameness.CoveringCondition G x y\n\n/-- Mijailovic–Petrache, arXiv:2612.06772v1, Question 9.1, strong-tameness clause. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, ∀ (hmin : 2 * k + 1 ≤ n) (hmax : n ≤ 3 * k - 2),\n    (∀ A B : KneserStrongTameness.Vertex n k, A ≠ B →\n      KneserStrongTameness.StronglyTameAt (KneserStrongTameness.graph (by omega : 0 < k)) A B) ↔\n    n - 2 * k = 1 ∨ (n - 2 * k = 2 ∧ k % 4 ≠ 3)\n",
+    "state": "preparing",
+    "target_digest": "135156a541376e4e2dbefb742f603ad9f45633b1f0022a1ffedaa699cd9c53e4"
+  },
+  "target_id": "proposition"
+}
