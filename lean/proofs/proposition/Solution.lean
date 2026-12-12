@@ -84,6 +84,18 @@ private theorem minimum_layer_cover_iff {V : Type*} [Finite V]
     rw [hcard]
     exact ((layer_cover_iff G x y i D).mp hD).vertexCoverNum_le
 
+private theorem eligible_mixed_pair_iff {V : Type*}
+    (G : SimpleGraph V) (x y u w : V) :
+    KneserStrongTameness.EligibleMixedPair G x y u w ↔
+      MatchingLayers.EligibleMixedPair G x y u w := by
+  unfold KneserStrongTameness.EligibleMixedPair MatchingLayers.EligibleMixedPair
+    MatchingLayers.MixedPair
+  constructor
+  · rintro ⟨parts, distance, left, right⟩
+    exact ⟨⟨parts, distance⟩, left, right⟩
+  · rintro ⟨⟨parts, distance⟩, left, right⟩
+    exact ⟨parts, distance, left, right⟩
+
 private theorem covering_condition_iff {V : Type*} [Finite V]
     (G : SimpleGraph V) (x y : V) :
     KneserStrongTameness.CoveringCondition G x y ↔ MatchingLayers.CoveringCondition G x y := by
@@ -91,10 +103,14 @@ private theorem covering_condition_iff {V : Type*} [Finite V]
   · rintro ⟨Cneg, Cone, neg, one, mixed⟩
     have hneg := (minimum_layer_cover_iff G x y .neg Cneg).mp neg
     have hone := (minimum_layer_cover_iff G x y .one Cone).mp one
-    exact ⟨Cneg, Cone, hneg.1, hneg.2, hone.1, hone.2, mixed⟩
+    refine ⟨Cneg, Cone, hneg.1, hneg.2, hone.1, hone.2, ?_⟩
+    intro u w eligible
+    exact mixed u w ((eligible_mixed_pair_iff G x y u w).mpr eligible)
   · rintro ⟨Cneg, Cone, negCover, negCard, oneCover, oneCard, mixed⟩
-    exact ⟨Cneg, Cone, (minimum_layer_cover_iff G x y .neg Cneg).mpr ⟨negCover, negCard⟩,
-      (minimum_layer_cover_iff G x y .one Cone).mpr ⟨oneCover, oneCard⟩, mixed⟩
+    refine ⟨Cneg, Cone, (minimum_layer_cover_iff G x y .neg Cneg).mpr ⟨negCover, negCard⟩,
+      (minimum_layer_cover_iff G x y .one Cone).mpr ⟨oneCover, oneCard⟩, ?_⟩
+    intro u w eligible
+    exact mixed u w ((eligible_mixed_pair_iff G x y u w).mp eligible)
 
 /-- The fixed classification at all distinct Kneser pairs, in the target's
 independent matching and cover definitions. -/
